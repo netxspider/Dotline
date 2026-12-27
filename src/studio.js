@@ -125,10 +125,11 @@ function wave(){
 }
 const timeLabel=t=>'0:'+String(Math.floor(t)).padStart(2,'0');
 function sync(){
+ if(learning)updateTrace();
  $('elapsed').textContent=timeLabel(progress*duration());$('duration').textContent=timeLabel(duration());$('seek').value=progress*1000;
  let pt=pointAt(model.r,progress);$('seek').setAttribute('aria-valuetext',Math.round(progress*100)+' percent, '+model.r.name(pt.p)+', path '+(pt.id+1));cursor();wave()
 }
-function pause(){playing=false;cancelAnimationFrame(frame);quiet();$('play').innerHTML=icon('play');$('play').setAttribute('aria-label','Play audio trace')}
+function pause(){playing=false;if(learning)updateTrace();cancelAnimationFrame(frame);quiet();$('play').innerHTML=icon('play');$('play').setAttribute('aria-label','Play audio trace')}
 function cancelSpeech(){if(voice){window.speechSynthesis?.cancel();voice=null}$('narrate').innerHTML=icon('speech')+'Read description'}
 let release;
 function stopSound(){pause();clearTimeout(release);touching=false;cancelSpeech()}
@@ -192,7 +193,7 @@ function listenAt(e,pad=false){
 }
 function endTouch(){if(touching){touching=false;quiet();if($('finger'))$('finger').hidden=true}}
 $('explore').onclick=()=>{
- modal('Touch mode','<p>Trace the line with a finger or mouse. A higher position sounds higher. Silence means you are off the line. Use number keys to jump to landmarks.</p><div id="pad" tabindex="0" aria-label="Explore diagram. Use left and right arrows to trace.">'+tactileSvg(model,true)+'<span id="finger" hidden></span></div><div class="row"><span id="touchText">Touch a line or a Braille number.</span><button id="step" class="btn">First point</button><button id="align" class="btn">Align paper</button></div>',true);
+ modal('Touch mode','<p>Trace the line with a finger or mouse. A higher position sounds higher. Silence means you are off the line. Use number keys to jump to landmarks.</p><div id="pad" tabindex="0" aria-label="Explore diagram. Use left and right arrows to trace.">'+tactileSvg(model,true)+'<span id="finger" hidden></span></div><div class="row"><span id="touchText" role="status">Touch a line or a Braille number.</span><button id="step" class="btn">First point</button><button id="align" class="btn">Align paper</button></div>',true);
  $('pad').onpointerdown=e=>listenAt(e,true);$('pad').onpointermove=e=>{if(touching)listenAt(e,true)};
  $('pad').onpointerup=$('pad').onpointercancel=$('pad').onlostpointercapture=endTouch;
  $('align').onclick=alignPaper;$('step').onclick=()=>focusStop(0);$('pad').focus()
@@ -218,12 +219,12 @@ function alignPaper(){
 $('access').onclick=()=>{
  modal('Accessibility','<div class="toggles"><label>High contrast<input role="switch" type="checkbox" id="contrast"></label><label>Speak landmark names<input role="switch" type="checkbox" id="speakPins"></label></div><p>Use the audio timeline with arrow keys, or explore landmarks in screen reader order. Choose English, Hindi or Spanish narration from the studio. Speech depends on voices available in your browser.</p><button class="btn" id="accessKeys">Keyboard shortcuts</button>');
  $('contrast').checked=document.body.classList.contains('contrast');$('contrast').onchange=e=>{document.body.classList.toggle('contrast',e.target.checked);wave()};
- $('speakPins').checked=autovoice;$('speakPins').onchange=e=>autovoice=e.target.checked;$('accessKeys').onclick=keys
+ $('speakPins').checked=autovoice;$('speakPins').onchange=e=>{autovoice=e.target.checked;$('readerOnly').checked=!autovoice};$('accessKeys').onclick=learning?()=>{closeDlg();$('dlg').addEventListener('close',orient,{once:true})}:keys
 };
-function keys(){modal('Keyboard shortcuts',[['Space','Play or pause the trace'],['Left / Right','Move along the path'],['1 – 9','Hear a numbered landmark'],['D','Read or stop the description'],['T','Open touch mode'],['L','List landmarks'],['Esc','Stop or close']].map(([a,b])=>'<div class="row"><kbd>'+a+'</kbd>'+b+'</div>').join(''))}
+function keys(){modal('Keyboard shortcuts',[['O / S','Open diagram / share PNG'],['W / P','Download audio / print template'],['Space','Play or pause the trace'],['Left / Right','Move along the path'],['1 – 9','Hear a numbered landmark'],['D','Read or stop the description'],['T','Open touch mode'],['L','List landmarks'],['Esc','Stop or close']].map(([a,b])=>'<div class="row"><kbd>'+a+'</kbd>'+b+'</div>').join(''))}
 $('shortcuts').onclick=keys;
 document.addEventListener('keydown',e=>{
- if(e.altKey||e.metaKey||e.ctrlKey)return;
+ if((learning&&(!$('dlg').open||!$('pad')||!$('letters').checked&&e.key.length===1))||e.altKey||e.metaKey||e.ctrlKey)return;
  if(e.key==='Escape'){stopSound();if(document.body.classList.contains('full'))$('full').click();return}
  if($('dlg').open&&!$('pad'))return;
  if(e.target.matches('input,select,textarea')&&e.target.id!=='seek')return;

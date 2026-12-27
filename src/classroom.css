@@ -1,0 +1,537 @@
+.tabs {
+  gap: 24px;
+  margin-left: 22px;
+}
+.classTools,
+.learnExtras,
+.shortHelp,
+.learnTop,
+.bring,
+.mapTop,
+.steppers,
+.controlPair,
+#ticks,
+.response,
+.shortHelp label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.classTools {
+  padding: 16px 20px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+.classTools div {
+  margin-right: auto;
+}
+.classTools p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 3px 0 0;
+}
+.classTools button {
+  min-height: 44px;
+}
+#learner {
+  width: min(1176px, 92%);
+  padding-bottom: 36px;
+}
+.learnTop {
+  justify-content: space-between;
+  gap: 18px;
+  padding: 30px 0 22px;
+}
+.learnTop > div:first-child {
+  min-width: 0;
+}
+.eyebrow {
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  font-weight: 800;
+  text-transform: uppercase;
+  margin: 0 0 5px;
+}
+#lessonName {
+  font-size: clamp(28px, 3.4vw, 42px);
+  line-height: 1.14;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.bring {
+  flex-shrink: 0;
+}
+#learner button,
+.learnExtras label {
+  padding: 10px 16px;
+  min-height: 54px;
+  font-weight: 700;
+  font-size: 17px;
+  border: 1px solid #cccbdc;
+  background: var(--paper);
+  border-radius: 13px;
+  letter-spacing: -0.3px;
+}
+#learner button:hover {
+  color: var(--accent);
+  background: var(--soft);
+  border-color: var(--accent);
+}
+#learner button:focus-visible,
+#learner select:focus-visible,
+#learner input:focus-visible {
+  outline: 4px solid #ef8512;
+  outline-offset: 3px;
+}
+#learner kbd,
+.classTools kbd,
+.tools kbd {
+  font:
+    700 13px DM,
+    sans-serif;
+  padding: 2px 6px;
+  border-radius: 5px;
+  text-align: center;
+  min-width: 24px;
+  background: var(--soft);
+  color: var(--accent);
+  border: 1px solid #8571be50;
+}
+#learner button svg,
+#learner h2 svg {
+  width: 22px;
+  height: 22px;
+}
+.learnGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(340px, 1fr);
+  gap: 22px;
+  align-items: stretch;
+}
+.audioMap,
+.controls {
+  border-radius: 22px;
+  padding: 26px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.audioMap {
+  background: #1d193c;
+  color: white;
+}
+.mapTop {
+  justify-content: space-between;
+  font-size: 17px;
+  font-weight: 700;
+}
+#ticks {
+  gap: 6px;
+}
+#ticks span {
+  width: 9px;
+  height: 9px;
+  background: #837ba3;
+  border-radius: 9px;
+}
+#ticks .here {
+  width: 25px;
+  background: #ffda73;
+}
+#pathMap {
+  width: 100%;
+  height: clamp(224px, 30vh, 348px);
+  margin: 4px 0;
+  flex: 1 1 auto;
+}
+.mapFoot {
+  margin-bottom: 22px;
+  overflow-wrap: anywhere;
+}
+#landmark {
+  font-size: 26px;
+  letter-spacing: -0.6px;
+  line-height: 1.22;
+}
+#valueLabel {
+  color: #dedafc;
+  margin-top: 5px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+#learner .steppers button {
+  background: #38325a;
+  color: white;
+  border-color: #736d94;
+  flex: 1;
+  padding: 10px 6px;
+}
+#learner .steppers button:hover {
+  background: #544c80;
+}
+#learner #nextPt {
+  background: #ffdb7f;
+  color: #211d3a;
+  border-color: #ffdb7f;
+}
+#learner #nextPt:hover {
+  background: #ffe8ad;
+}
+#learner .steppers kbd {
+  background: #ffffff1a;
+  color: inherit;
+  border: 1px solid #aaa5bf7a;
+}
+.controls {
+  gap: 13px;
+}
+.controls h2 {
+  font-size: 22px;
+  margin-bottom: 6px;
+  letter-spacing: -0.6px;
+}
+.controls h2 svg {
+  color: var(--accent);
+}
+.controls button {
+  justify-content: flex-start;
+}
+.controls kbd {
+  margin-left: auto;
+}
+#learner #describeGraph,
+#learner #useVoice[aria-pressed='true'] {
+  background: var(--btn);
+  color: white;
+  border-color: var(--btn);
+}
+#learner #describeGraph:hover {
+  background: #482ab4;
+}
+.controlPair button {
+  flex: auto;
+}
+#learner #useVoice {
+  background: var(--soft);
+  color: var(--accent);
+  border-color: #aa98f2;
+}
+.controls .sub {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0;
+}
+.response {
+  align-items: stretch;
+  flex-direction: column;
+  margin-top: auto;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+#feedback {
+  line-height: 1.48;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  max-height: 9em;
+  overflow: auto;
+  margin: 0;
+}
+#learner #orient {
+  background: transparent;
+  padding: 4px 0;
+  border: 0;
+  color: var(--accent);
+  min-height: 44px;
+}
+.learnExtras {
+  flex-wrap: wrap;
+  padding: 18px 0;
+  gap: 10px;
+}
+#learner .learnExtras button,
+.learnExtras label {
+  font-size: 15px;
+  padding: 9px 12px;
+  min-height: 48px;
+}
+.learnExtras select {
+  max-width: 120px;
+  font-size: 16px;
+  border: none;
+  background: var(--paper);
+}
+.learnExtras label:last-child {
+  border: none;
+  background: none;
+}
+#readerOnly,
+#letters {
+  height: 20px;
+  width: 20px;
+  margin: 0;
+}
+.shortHelp {
+  gap: 6px;
+  font-size: 15px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.shortHelp label {
+  margin-left: auto;
+}
+body.noShortcuts #learner button kbd {
+  display: none;
+}
+body.student #access {
+  width: 44px;
+  height: 44px;
+}
+#mobileVoice {
+  display: none;
+}
+body.student #guide,
+body.student .vline,
+body.student #examples {
+  display: none;
+}
+body.student #inside .btn,
+body.student #close,
+body.student .opt {
+  min-height: 48px;
+  min-width: 48px;
+}
+body.student .opt {
+  line-height: 1.55;
+  padding: 14px;
+  text-align: left;
+  justify-content: flex-start;
+}
+#transferPreview {
+  width: 100%;
+  height: 190px;
+  object-fit: contain;
+  background: white;
+  border-radius: 10px;
+}
+#shareActions,
+.printActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#guidance {
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 18px;
+}
+#cameraVideo {
+  max-height: 42vh;
+}
+#scanCommands {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#templatePrint {
+  display: none;
+}
+@media print {
+  body.printing > *:not(#templatePrint) {
+    display: none !important;
+  }
+  body.printing #templatePrint {
+    display: block;
+    color: black;
+    background: white;
+    font: 14px sans-serif;
+    margin: auto;
+    width: 160mm;
+  }
+  #templatePrint svg {
+    width: 160mm;
+    height: 100mm;
+    display: block;
+    margin: 10mm 0;
+  }
+  #templatePrint li {
+    padding: 4px;
+  }
+  body.printing {
+    background: white;
+  }
+}
+@media (max-width: 1050px) {
+  .learnGrid {
+    gap: 15px;
+    grid-template-columns: minmax(0, 1.4fr) minmax(330px, 1fr);
+  }
+  .audioMap,
+  .controls {
+    padding: 18px;
+  }
+  #learner button {
+    font-size: 16px;
+    padding: 8px 12px;
+  }
+  .steppers,
+  .bring {
+    gap: 8px;
+  }
+  .steppers kbd,
+  .bring kbd {
+    display: none;
+  }
+  .classTools {
+    gap: 8px;
+    padding: 14px;
+  }
+  .classTools .btn {
+    padding: 9px;
+  }
+}
+@media (max-width: 800px) {
+  .tabs {
+    gap: 12px;
+    margin-left: 6px;
+  }
+  #mobileVoice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 15px;
+  }
+  #mobileVoice button {
+    flex: auto;
+  }
+  #learner #mobileVoice #orient {
+    min-height: 52px;
+    font-size: 15px;
+    justify-content: center;
+  }
+  #learner #mobileVoice #useVoice {
+    padding: 10px 6px;
+    font-size: 15px;
+  }
+  .learnTop {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 20px 0 14px;
+    gap: 14px;
+  }
+  .learnGrid {
+    grid-template-columns: 1fr;
+  }
+  .bring button {
+    flex: 1;
+  }
+  #pathMap {
+    height: clamp(145px, 27vh, 250px);
+  }
+  #learner kbd,
+  .shortHelp,
+  .classTools kbd,
+  .tools kbd {
+    display: none;
+  }
+  .classTools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .classTools div {
+    grid-column: 1/-1;
+  }
+  .learnExtras > * {
+    flex: 1 1 44%;
+    justify-content: center;
+  }
+  .audioMap,
+  .controls {
+    border-radius: 16px;
+  }
+  .mapFoot {
+    margin-bottom: 14px;
+  }
+  #landmark {
+    font-size: 21px;
+  }
+  #valueLabel {
+    font-size: 16px;
+  }
+  .classTools .btn {
+    font-size: 14px;
+  }
+}
+@media (max-width: 550px) {
+  nav {
+    gap: 5px;
+  }
+  .tabs {
+    margin-left: auto;
+    gap: 14px;
+  }
+  .tabs > * {
+    font-size: 14px;
+  }
+  #examples {
+    display: none;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .spacer {
+    flex: 0;
+  }
+  #learner .steppers button {
+    font-size: 15px;
+    gap: 4px;
+  }
+  #learner .steppers button svg {
+    width: 17px;
+    height: 17px;
+  }
+  .classTools button {
+    gap: 5px;
+  }
+  #ticks {
+    gap: 4px;
+  }
+  #ticks span {
+    width: 6px;
+    height: 6px;
+  }
+  .mapTop {
+    font-size: 15px;
+  }
+  #learner .bring button {
+    padding: 9px 4px;
+    font-size: 15px;
+  }
+  #learner .bring svg {
+    width: 19px;
+  }
+  #learner .learnExtras button,
+  .learnExtras label {
+    font-size: 14px;
+    padding: 8px;
+  }
+}
+@media (max-width: 365px) {
+  #learner .steppers button svg,
+  .classTools svg,
+  #mobileVoice svg {
+    display: none;
+  }
+  .tabs {
+    gap: 6px;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  .audioMap,
+  .controls {
+    padding: 13px;
+  }
+}

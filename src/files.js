@@ -23,6 +23,7 @@ function blank(w,h){
  let c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));let a=c.getContext('2d',{willReadFrequently:true});a.fillStyle='white';a.fillRect(0,0,c.width,c.height);return c
 }
 async function loadFile(f){
+ if(learning)return learnerFile(f);
  if(f.size>25*1024*1024)return errorPage('Choose a file under 25 MB.');
  let id=++session;
  modal('Import diagram','<p>Reading your file on this device…</p>');
@@ -143,4 +144,5 @@ if(saved){
  model.paths=saved.paths;model.r=route(saved.paths,saved.mode,saved.marked);landmarkRows(model);$('axes').checked=saved.axes;refresh();sync()
 }else demo(0);
 new ResizeObserver(()=>{queuePaint();wave()}).observe($('stage'));
+initClassroom();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSound()});

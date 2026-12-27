@@ -2,6 +2,13 @@
 
 **Which peak is higher?** A blind student should be able to investigate that question without being handed the answer. Dotline turns a reviewed diagram into an interactive audio trace, a tactile drawing and a printable relief. Developed for ForgeHacks December 2026, AI + Education.
 
+## Two ways to learn
+- **Student** opens with the Student button or the page address ending in `#student`. From the educator page press Tab, then Enter for spoken orientation. On a phone use the labelled controls with VoiceOver or TalkBack. **Screen reader only** disables Dotline speech. **Hear instructions** repeats the guide. Voice command listens for one English command per tap in supported browsers. Try “next”, “previous”, “point three”, “read”, “play”, “stop”, “highest value”, “help” or “scan”. Browser speech recognition can use a remote provider and may require a connection. All commands also have touch or keyboard alternatives.
+- **Guided scan** uses a rear camera when available. Hold the device parallel to one high-contrast diagram on a light background. Direction cues refer to moving the phone. After four stable frames, the app captures and estimates the shape. It can mistake other marks for diagrams and cannot locate a specific figure on a crowded page. Prefer the teacher file for exact readings. The PDF option lets the student choose a starting page.
+- **Educator** can correct data in Data table, then use Teaching materials for audio, printing and file sharing. The stereo WAV carries pitch and position. Student copy saves interactive HTML with narration. Print template offers an actual-size flat reference with a landmark key, SVG for tactile production and STL for 3D printing.
+- **Share graph** creates a standard PNG showing the traced outline. A PNG text chunk carries the title, readings, review flag and geometry. Select a recipient using the device share sheet, or save the PNG and send it as a file. The student chooses Student → Open graph and selects the received PNG. Send as a file to preserve the data. A recompressed image may retain only the shape. The review flag is a sender statement, not proof of origin. Use files from a trusted source.
+- Run `node tools/serve.cjs` for the local preview on port 5187. A phone needs its own copy or an HTTPS host. A computer's loopback address is local to that computer.
+
 ## Try it in a minute
 
 Download `index.html` and open it in an up-to-date Chromium browser. No installation, server, account, API key or GPU is required. On a website, serve the file as an HTML page. A GitHub file preview will show source code.
@@ -32,10 +39,12 @@ The embedded Tesseract.js 6.0.1 worker, Tesseract.js-core 6.0.0 and English LSTM
 
 | Control | Action |
 | --- | --- |
-| Tab, then Enter | Skip directly to the player |
+| Tab, then Enter | Enter Student mode or hear the student guide |
 | Space | Start or pause with focus on the player or page |
-| Left / Right | Step along the path |
+| Left / Right | Previous or next landmark in Student mode, path steps in Educator mode |
 | 1–9 | Jump to a landmark and hear its location |
+| M / P / R | Student voice command / play or pause / repeat point |
+| O / C / A / ? | Student open file / scan / ask / hear instructions |
 | D / L / T | Read description / list landmarks / open touch mode |
 | Escape | Stop playback or dismiss the current dialog |
 | Arrows on the focused crop image / Home | Trim the corresponding edge / restore the original |

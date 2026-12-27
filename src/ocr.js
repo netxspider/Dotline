@@ -320,6 +320,7 @@ function runOCR(m, c) {
         updateTools();
         $('details').textContent = summary(m);
         $('status').textContent = confidence(info);
+        if (learning) finishReading();
         if ($('dlg').open && $('rowsBody') && !$('editData')) dataWindow();
         if ($('chatState')) $('chatState').textContent = confidence(info);
       }

@@ -102,6 +102,8 @@ const { chromium } = require('playwright'),
       await (await dl).saveAs(html);
       await p.goto(pathToFileURL(html).href);
       assert.equal((await get())[3][1], 33);
+      assert(await p.isVisible('#learner'));
+      await click('educatorMode');
       fs.rmSync(tmp, { recursive: true });
       await p.evaluate(() => (autovoice = false));
       await click('dataset');

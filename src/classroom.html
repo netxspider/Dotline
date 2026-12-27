@@ -1,0 +1,68 @@
+<main id="learner" hidden>
+  <div id="mobileVoice"></div>
+  <section class="learnTop">
+    <div>
+      <p class="eyebrow" id="lessonType"></p>
+      <h1 id="lessonName" tabindex="-1"></h1>
+    </div>
+    <div class="bring">
+      <button id="receive"><i data-i="folder-open"></i>Open graph <kbd>O</kbd></button
+      ><button id="findGraph"><i data-i="camera"></i>Guided scan <kbd>C</kbd></button>
+    </div>
+  </section>
+  <div class="learnGrid">
+    <section class="audioMap" aria-label="Explore by point">
+      <div class="mapTop">
+        <span id="position"></span>
+        <div id="ticks" aria-hidden="true"></div>
+      </div>
+      <svg id="pathMap" viewBox="0 10 160 80" aria-hidden="true"></svg>
+      <div class="mapFoot">
+        <h2 id="landmark"></h2>
+        <p id="valueLabel"></p>
+      </div>
+      <div class="steppers">
+        <button id="prevPt"><i data-i="arrow-left"></i>Previous <kbd>←</kbd></button
+        ><button id="repeatPt"><i data-i="volume-2"></i>Repeat <kbd>R</kbd></button
+        ><button id="nextPt">Next <i data-i="arrow-right"></i><kbd>→</kbd></button>
+      </div>
+    </section>
+    <section class="controls card" aria-label="Listening controls">
+      <h2><i data-i="headphones"></i>Listen &amp; explore</h2>
+      <button class="listenBtn" id="describeGraph">
+        <i data-i="speech"></i>Read description <kbd>D</kbd>
+      </button>
+      <div class="controlPair">
+        <button id="traceGraph"><i data-i="play"></i>Play trace <kbd>P</kbd></button
+        ><button id="stopAll"><i data-i="square"></i>Stop <kbd>Esc</kbd></button>
+      </div>
+      <button aria-describedby="micNote" aria-pressed="false" id="useVoice">
+        <i data-i="mic"></i>Voice command <kbd>M</kbd>
+      </button>
+      <p class="sub" id="micNote">
+        Tap once, then say “next”, “point three” or “scan”. Your browser may send voice to its speech service.
+      </p>
+      <div class="response">
+        <p id="feedback"></p>
+        <button id="orient"><i data-i="circle-question-mark"></i>Hear instructions <kbd>?</kbd></button>
+      </div>
+    </section>
+  </div>
+  <section class="learnExtras" aria-label="More ways to explore">
+    <button id="allPoints"><i data-i="table-2"></i>All readings <kbd>L</kbd></button>
+    <button id="learnerAsk"><i data-i="messages-square"></i>Ask Dotline <kbd>A</kbd></button>
+    <button id="learnerTouch"><i data-i="hand"></i>Touch mode <kbd>T</kbd></button>
+    <label hidden id="studentSeriesLabel"
+      >Trace<select id="studentSeries" aria-label="Line to play"></select
+    ></label>
+    <label
+      ><i data-i="languages"></i
+      ><select id="readLanguage" aria-label="Narration language"></select
+    ></label>
+    <label><input type="checkbox" id="readerOnly" />Screen reader only</label>
+  </section>
+  <div class="shortHelp">
+    Jump to a landmark with <kbd>1–9</kbd> or use <kbd>←</kbd> <kbd>→</kbd> to step through.
+    <label><input type="checkbox" id="letters" checked />Single-key shortcuts</label>
+  </div>
+</main>

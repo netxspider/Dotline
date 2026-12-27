@@ -1,12 +1,13 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dotline · Tactile diagram studio</title><style>/*STYLE*/</style></head>
 <body>
-<a class="skip" href="#play">Skip to audio explorer</a>
+<button class="skip" id="jumpLearn">Student mode with spoken guidance</button><a class="skip" id="skipPlay" href="#play">Skip to audio explorer</a>
 <header><nav>
 <div class="brand"><span id="logo" aria-hidden="true"></span>Dotline</div>
-<div class="tabs"><a href="#studio" class="current">Studio</a><button id="examples">Examples</button></div>
+<div class="tabs"><button id="educatorMode" class="current" aria-pressed="true">Educator</button><button id="studentMode" aria-pressed="false">Student</button><button id="examples">Examples</button></div>
 <div class="spacer"></div>
 <button class="bare" id="guide"><i data-i="circle-question-mark"></i>Quick guide</button><span class="vline"></span><button id="access" aria-label="Accessibility settings" title="Accessibility settings"><i data-i="accessibility"></i></button>
 </nav></header>
+<!--LEARN-->
 <main id="studio">
 <section class="titlebar">
 <div class="title"><h1 id="name">Sine wave</h1><button id="rename" aria-label="Rename diagram" title="Rename diagram"><i data-i="pencil"></i></button></div>
@@ -49,7 +50,14 @@
 <p id="details" class="sr"></p>
 </section>
 </div></div>
-<div class="bottom"><span><i data-i="shield-check"></i>Files stay on this device</span><button id="shortcuts"><i data-i="keyboard"></i>Keyboard shortcuts</button></div>
+<section class="classTools card" aria-label="Teaching materials">
+<div><h2>Teaching materials</h2><p>Check readings before sharing.</p></div>
+<button class="btn" id="makeAudio"><i data-i="audio-lines"></i>Audio WAV</button>
+<button class="btn" id="makePrint"><i data-i="printer"></i>Print template</button>
+<button class="btn" id="makeLesson"><i data-i="headphones"></i>Student copy</button>
+<button class="btn primary" id="shareGraph"><i data-i="share-2"></i>Share graph</button>
+</section>
+<div class="bottom"><span><i data-i="shield-check"></i>Diagrams processed locally</span><button id="shortcuts"><i data-i="keyboard"></i>Keyboard shortcuts</button></div>
 </main>
 <input type="file" id="file" accept=".png,.jpg,.jpeg,.webp,.pdf,image/png,image/jpeg,image/webp,application/pdf" hidden>
 <dialog id="dlg" aria-labelledby="dtitle"><div class="row dialoghead"><h2 id="dtitle"></h2><button id="close" aria-label="Close"><i data-i="x"></i></button></div><div id="inside"></div></dialog>
