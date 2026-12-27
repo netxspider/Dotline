@@ -1,0 +1,14 @@
+# The release is a self-contained static page. Keep source and test fixtures private to the repository.
+[build]
+  command = "mkdir -p public && cp index.html public/index.html"
+  publish = "public"
+
+[build.environment]
+  NPM_FLAGS = "--omit=dev"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(self), microphone=(self)"
