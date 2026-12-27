@@ -11,9 +11,10 @@ function errorPage(s){
  modal('Import diagram','<p>'+escapeHTML(s)+'</p><button id="again" class="btn">Try another file</button>');$('again').onclick=importPage
 }
 function importPage(){
- modal('Import diagram','<button class="drop" id="choose">'+icon('upload')+'Choose a file or drop it here<span>PDF, PNG, JPEG or WebP · up to 25 MB</span></button><p>Choose a single curve or a clean line drawing. You can crop a textbook page and check the strokes before creating the relief.</p><button id="samples" class="btn">Open an example</button>');
+ modal('Import diagram','<button class="drop" id="choose">'+icon('upload')+'Choose a file or drop it here<span>PDF, PNG, JPEG or WebP · up to 25 MB</span></button><p>Choose a graph, chart, geometry figure or circuit. Include axis labels for automatic readings. You can crop a textbook page and check the strokes before creating the relief.</p><button id="samples" class="btn">Open an example</button>');
  $('choose').onclick=()=>$('file').click();$('samples').onclick=examples
 }
+$('camera').onclick=cameraWindow;
 $('file').onchange=e=>{let f=e.target.files[0];if(f)loadFile(f);e.target.value=''};
 $('import').onclick=$('change').onclick=importPage;
 document.addEventListener('dragover',e=>e.preventDefault());
@@ -46,10 +47,10 @@ async function loadFile(f){
 }
 $('edit').onclick=$('sourceBtn').onclick=()=>review(source,model.file,null,true);
 function review(c,file,pdf=null,editing=false){
- modal('Review diagram','<div class="row"><label>Diagram type<select id="kind"><option value="plot">Line graph</option><option value="lines">Line drawing</option><option value="raw">Keep all strokes</option></select></label>'+(pdf&&pdf.max>1?'<label>Page <input id="number" style="width:74px" type="number" min="1" max="'+pdf.max+'" value="'+pdf.n+'"> of '+pdf.max+'<button class="btn" id="go">Go</button></label>':'')+'</div><p>Drag a box to crop one figure. Check the purple strokes against the source. Small text and grid lines may be lost or mistaken for paths.</p><div id="cropBox"><canvas id="crop" tabindex="0" aria-label="Drag to crop. Arrow keys trim five percent from the matching edge. Press Home to reset."></canvas></div><div class="row"><button class="btn" id="undoCrop">Full image</button><label><input type="checkbox" id="overlay" checked>Show trace</label><label>Sensitivity <input id="threshold" style="width:98px" min="12" max="85" step="1" value="50" type="range"></label></div><div id="warning" role="status"></div><div class="row"><button class="btn" id="back">Choose file</button><button id="apply" class="btn primary">Create relief</button></div>',true);
+ modal('Review diagram','<div class="row"><label>Diagram type<select id="kind"><option value="auto">Automatic</option><option value="plot">Line graph</option><option value="multi">Multi-line graph</option><option value="bar">Bar chart</option><option value="pie">Pie chart</option><option value="geometry">Geometry</option><option value="circuit">Circuit</option><option value="lines">Line drawing</option><option value="raw">Keep all strokes</option></select></label>'+(pdf&&pdf.max>1?'<label>Page <input id="number" style="width:74px" type="number" min="1" max="'+pdf.max+'" value="'+pdf.n+'"> of '+pdf.max+'<button class="btn" id="go">Go</button></label>':'')+'</div><p>Drag a box to crop one figure. Check the purple strokes against the source. Small text and grid lines may be lost or mistaken for paths.</p><div id="cropBox"><canvas id="crop" tabindex="0" aria-label="Drag to crop. Arrow keys trim five percent from the matching edge. Press Home to reset."></canvas></div><div class="row"><button class="btn" id="undoCrop">Full image</button><label><input type="checkbox" id="overlay" checked>Show trace</label><label>Sensitivity <input id="threshold" style="width:98px" min="12" max="85" step="1" value="50" type="range"></label></div><div id="warning" role="status"></div><div class="row"><button class="btn" id="back">Choose file</button><button id="apply" class="btn primary">Create relief</button></div>',true);
  if($('go'))$('go').onclick=()=>pdf.draw(clamp(Math.round(+$('number').value),1,pdf.max)).catch(()=>errorPage('Could not render this page.'));
  let crop=$('crop'),a=crop.getContext('2d'),region=[0,0,c.width,c.height],image,result,start,layout,refreshTimer;
- if(editing)$('kind').value=model.mode;
+ if(editing)$('kind').value=model.info.type;
  function update(){
   let [x,y,w,h]=region,s=Math.min(2.2,780/Math.max(w,h));
   image=blank(w*s,h*s);let k=image.getContext('2d');k.drawImage(c,x,y,w,h,0,0,image.width,image.height);
@@ -58,14 +59,14 @@ function review(c,file,pdf=null,editing=false){
   crop.style.width=Math.round(size*image.width)+'px';crop.style.height='auto';
   result=null;
   try{
-   result=extract(k.getImageData(0,0,image.width,image.height),$('kind').value,+$('threshold').value,forest);
-   $('warning').textContent=result.marked?'One continuous line with '+result.paths[0].length+' data points, left to right. '+(result.paths[0].length>9?'Only the first 9 points get shortcuts. ':'')+'Check the markers. Braille numbers show point order, not axis values.':result.paths.length+' path'+(result.paths.length===1?'':'s')+' found. '+(result.dropped?result.dropped+' small or text-like components removed. ':'')+(result.closeCalls||result.paths.length>9?'Check for extra or missing lines. ':'')+'Review the shape before printing. No axis values are inferred.'
+   result=analyse(k.getImageData(0,0,image.width,image.height),$('kind').value,+$('threshold').value);
+   $('warning').textContent=kinds[result.type]+' · '+result.basis+'. '+(result.marked&&result.type!=='multi'?'One continuous line with '+result.paths[0].length+' data points, left to right. '+(result.paths[0].length>9?'Only the first 9 points get shortcuts. ':'')+'Check the markers. Braille numbers show point order, not axis values.':result.paths.length+' path'+(result.paths.length===1?'':'s')+' found. '+(result.dropped?result.dropped+' small or text-like components removed. ':'')+(result.closeCalls||result.paths.length>9?'Check for extra or missing lines. ':'')+'Review the shape before printing.')
   }catch(e){$('warning').textContent=e.message}
   $('apply').disabled=!result;draw()
  }
  function draw(){a.drawImage(image,0,0);if(result&&$('overlay').checked){
   a.fillStyle='rgba(255,255,255,.6)';a.fillRect(0,0,crop.width,crop.height);a.strokeStyle='#7025db';a.lineWidth=Math.max(2,crop.width/220);a.lineJoin='round';
-  for(let p of result.paths){a.beginPath();for(let pt of p)a.lineTo(...pt);a.stroke();
+  for(let [i,p] of result.paths.entries()){a.strokeStyle=result.type==='multi'?['#6340dc','#c24d03','#0a8174','#303d88','#853350'][i]:'#7025db';a.lineWidth=Math.max(2,crop.width/220);a.beginPath();for(let pt of p)a.lineTo(...pt);a.stroke();
    if(result.marked)for(let [x,y] of p){a.beginPath();a.arc(x,y,Math.max(4,crop.width/115),0,Math.PI*2);a.fillStyle='#7025db';a.fill();a.strokeStyle='white';a.lineWidth=1.8;a.stroke()}
   }
  }}
@@ -86,7 +87,8 @@ function review(c,file,pdf=null,editing=false){
   clearTimeout(refreshTimer);update();if(!result)return;
   let title=editing?model.title:file.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ').slice(0,52)+(pdf?' · page '+pdf.n:'');
   let axis=editing&&model.axes&&region[2]===c.width&&region[3]===c.height?model.origin:null;
-  loadPage(image,title||'New diagram',file,$('kind').value,result.paths,axis,!!result.marked);
+  loadPage(image,title||'New diagram',file,result.mode,result.paths,axis,!!result.marked,result);
+  if(isChart(model.info)&&result.type!=='pie')runOCR(model,image);
   closeDlg();notice('Relief created from '+result.paths.length+' path'+(result.paths.length===1?'':'s'))
  };
  update()
@@ -107,16 +109,23 @@ function waveFile(m){
   phase+=2*Math.PI*185*2**((90-y)/35)/rate;let gain=Math.min(1,i/600,(n-i)/600);
   if(m.r.links[j-1]?.id!==e.id)gain*=Math.min(1,(d-e.start)/1.2);
   if(m.r.links[j+1]?.id!==e.id)gain*=Math.min(1,(e.start+e.len-d)/1.2);
-  for(let k=0;k<2;k++)v.setInt16(44+4*i+k*2,Math.round(8600*Math.sin(phase)*gain*Math.sqrt(clamp(k?x/W:1-x/W,0,1))),true)
+  for(let k=0;k<2;k++)v.setInt16(44+4*i+k*2,Math.round(8600*(m.info.type==='multi'&&e.id?(.7*Math.sin(phase)+.3*Math.sin(phase*(e.id+1))):Math.sin(phase))*gain*Math.sqrt(clamp(k?x/W:1-x/W,0,1))),true)
  }
  return buf
 }
 $('export').onclick=()=>{
  const m=model,base=m.title.trim().replace(/[^a-z0-9_-]+/gi,'-').slice(0,64)||'diagram';
- modal('Export diagram','<p>160 × 100 mm at actual size. Review the trace and Braille spacing with a tactile graphics specialist before classroom use.</p>'+option('lessonOut','file-text','Student copy','Interactive HTML with the reviewed shape and audio')+option('svgOut','file-image','Tactile SVG','Black vector strokes and raised-dot positions')+option('stlOut','box','3D print STL','Solid base and raised paths · millimetres')+option('wavOut','audio-lines','Stereo WAV','Pitch and position trace without speech')+option('txtOut','file-text','Landmark key','Plain text for screen readers and braille displays')+(m.braille&&m.plate.labels.length<m.r.stops.length?'<p>Some labels would overlap. Those points are audio only.</p>':''));
+ modal('Export diagram','<button class="btn" id="inspectNow">'+icon('printer')+'Print check · '+preflight(m).fail+' alerts</button><p>160 × 100 mm at actual size. Review the trace and Braille spacing with a tactile graphics specialist before classroom use.</p>'+option('lessonOut','file-text','Student copy','Interactive HTML with the reviewed shape and audio')+option('svgOut','file-image','Tactile SVG','Black vector strokes and raised-dot positions')+option('stlOut','box','3D print STL','Solid base and raised paths · millimetres')+option('wavOut','audio-lines','Stereo WAV','Pitch and position trace without speech')+option('txtOut','file-text','Landmark key','Plain text for screen readers and braille displays')+(m.braille&&m.plate.labels.length<m.r.stops.length?'<p>Some labels would overlap. Those points are audio only.</p>':''));
+ $('inspectNow').onclick=checkWindow;
+ if(m.info.pending){
+  const btn=$('lessonOut');btn.disabled=true;btn.querySelector('small').textContent='Waiting for OCR to finish…';
+  const wait=setInterval(()=>{if(!btn.isConnected||!$('dlg').open||!m.info.pending){
+   clearInterval(wait);btn.disabled=false;btn.querySelector('small').textContent='Interactive HTML with the reviewed shape and audio'
+  }},200)
+ }
  function save(data,type,suffix){download(new Blob([data],{type}),base+'.'+suffix);closeDlg();notice('Export prepared · '+suffix.toUpperCase())}
  $('lessonOut').onclick=()=>{
-  const payload=JSON.stringify({title:m.title,paths:m.paths,marked:m.marked,mode:m.mode,origin:m.origin,...settings()}).replaceAll('<','\\u003c');
+  const payload=JSON.stringify({info:{...m.info,pending:false},language:lang(),title:m.title,paths:m.paths,marked:m.marked,mode:m.mode,origin:m.origin,...settings()}).replaceAll('<','\\u003c');
   const html=cleanPage.replace(/(<script type="application\/json" id="lesson">)[^<]*/,(_,open)=>open+payload);
   save(html,'text/html','html')
  };
@@ -129,9 +138,9 @@ const saved=JSON.parse($('lesson').textContent);
 if(saved){
  const c=blank(960,600),a=c.getContext('2d');a.strokeStyle='#5e41d2';a.lineWidth=6;a.lineCap=a.lineJoin='round';
  for(const line of saved.paths){a.beginPath();for(const [x,y] of line)a.lineTo(6*x,6*y);a.stroke()}
- $('width').value=saved.width;$('height').value=saved.height;$('braille').checked=saved.braille;
- loadPage(c,saved.title,'Reviewed outline',saved.mode,saved.paths,saved.origin,saved.marked);
- model.paths=saved.paths;model.r=route(saved.paths,saved.mode,saved.marked);$('axes').checked=saved.axes;refresh();sync()
+ $('language').value=saved.language||'en-US';$('width').value=saved.width;$('height').value=saved.height;$('braille').checked=saved.braille;
+ loadPage(c,saved.title,'Reviewed outline',saved.mode,saved.paths,saved.origin,saved.marked,{info:saved.info});
+ model.paths=saved.paths;model.r=route(saved.paths,saved.mode,saved.marked);landmarkRows(model);$('axes').checked=saved.axes;refresh();sync()
 }else demo(0);
 new ResizeObserver(()=>{queuePaint();wave()}).observe($('stage'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSound()});

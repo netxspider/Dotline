@@ -10,8 +10,14 @@
 <main id="studio">
 <section class="titlebar">
 <div class="title"><h1 id="name">Sine wave</h1><button id="rename" aria-label="Rename diagram" title="Rename diagram"><i data-i="pencil"></i></button></div>
-<div class="tools"><button class="btn" id="import"><i data-i="upload"></i>Import diagram</button><button class="btn primary" id="export"><i data-i="download"></i>Export<i data-i="chevron-down"></i></button></div>
+<div class="tools"><button id="camera" class="btn" title="Scan with camera" aria-label="Scan with camera"><i data-i="camera"></i></button><button class="btn" id="import"><i data-i="upload"></i>Import diagram</button><button class="btn primary" id="export"><i data-i="download"></i>Export<i data-i="chevron-down"></i></button></div>
 </section>
+<section class="insights card" aria-label="Diagram tools"><div class="detected"><i data-i="chart-line"></i><div><strong id="typeBadge"></strong><small id="quality" role="status"></small></div></div><div class="toolset">
+<button id="dataset" class="textbtn"><i data-i="table-2"></i>Data table</button>
+<button id="ask" class="textbtn"><i data-i="messages-square"></i>Ask Dotline</button>
+<button id="preflight" class="textbtn"><i data-i="printer"></i><span id="checkLabel">Print check</span></button>
+<label title="Narration language"><i data-i="languages"></i><select id="language" aria-label="Narration language"><option value="en-US">English</option><option value="hi-IN">हिन्दी</option><option value="es-ES">Español</option></select></label>
+</div></section>
 <div class="desk">
 <aside>
 <section class="card source"><div class="row"><h2>Source diagram</h2><button aria-label="Enlarge source and review extraction" title="Review extraction" id="edit"><i data-i="expand"></i></button></div>
@@ -37,9 +43,9 @@
 </div>
 </section>
 <section class="card player">
-<div class="row"><h2><i data-i="audio-lines"></i>Audio explorer</h2><button class="textbtn" id="explore"><i data-i="hand"></i>Touch mode</button></div>
-<div class="transport"><button aria-label="Play audio trace" title="Play or pause (Space)" id="play"><i data-i="play"></i></button><span id="elapsed">0:00</span><div class="wave"><canvas id="wave"></canvas><input id="seek" aria-label="Trace position. Use left and right arrows to hear the shape." type="range" min="0" max="1000" value="0"></div><span id="duration">0:08</span><button id="speed" title="Playback speed">1×</button><button id="sound" title="Mute tones" aria-label="Mute tones"><i data-i="volume-2"></i></button></div>
-<div class="row read"><button id="narrate" class="textbtn"><i data-i="speech"></i>Read description</button><button id="key" class="textbtn"><i data-i="map-pin"></i><span id="npoints"></span><i data-i="chevron-right"></i></button></div>
+<div class="row"><h2><i data-i="audio-lines"></i>Audio explorer</h2><select hidden id="seriesPick" aria-label="Series to play"></select><button class="textbtn" id="explore"><i data-i="hand"></i>Touch mode</button></div>
+<small id="seriesHint" hidden></small><div class="transport"><button aria-label="Play audio trace" title="Play or pause (Space)" id="play"><i data-i="play"></i></button><span id="elapsed">0:00</span><div class="wave"><canvas id="wave"></canvas><input id="seek" aria-label="Trace position. Use left and right arrows to hear the shape." type="range" min="0" max="1000" value="0"></div><span id="duration">0:08</span><button id="speed" title="Playback speed">1×</button><button id="sound" title="Mute tones" aria-label="Mute tones"><i data-i="volume-2"></i></button></div>
+<div class="row read"><button id="narrate" class="textbtn"><i data-i="speech"></i>Read description</button><button class="textbtn" id="transcript" title="Narration transcript" aria-label="Narration transcript"><i data-i="file-text"></i></button><button id="key" class="textbtn"><i data-i="map-pin"></i><span id="npoints"></span><i data-i="chevron-right"></i></button></div>
 <p id="details" class="sr"></p>
 </section>
 </div></div>

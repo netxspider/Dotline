@@ -52,7 +52,21 @@ function makePlate(model){
   for(let x=23.5;x<=145;x+=11)add([[x,y-1.4],[x,y+1.4]],.85,.55,1);
   for(let k=-6;k<=6;k++){let Y=y+k*9;if(k&&Y>15&&Y<90)add([[11,Y],[14,Y]],.85,.55,1)}
  }
- for(let path of paths)add(path,width,height);
+ for(const [id,path] of paths.entries()){
+  if(model.info?.type!=='multi'||!id){add(path,width,height,model.info?.type==='multi'?4:2);continue}
+  // Use path distance, so the same physical pattern survives every vertex.
+  const [period,on]=[[0,0],[6,2],[9,5],[4,1.3],[14,8]][id];
+  if(id%2)add(path,width*.74,height*.62,4+id);
+  let d=0;
+  for(let j=1;j<path.length;j++){
+   let a=path[j-1],b=path[j],len=dist(a,b),lerp=f=>[a[0]+(b[0]-a[0])*f/len,a[1]+(b[1]-a[1])*f/len];
+   for(let z=Math.floor(d/period)*period;z<d+len;z+=period){
+    let start=Math.max(0,z-d),end=Math.min(len,z+on-d);
+    if(end>start+.01)add([lerp(start),lerp(end)],width,height,4+id)
+   }
+   d+=len
+  }
+ }
  // Numeric indicator (3456) and the Braille digit, never plain Unicode in the fabrication output.
  const patterns=[1,3,9,25,17,11,27,19,10];
  function cell(x,y,bits){for(let i=0;i<6;i++)if(bits&(1<<i))dots.push({x:x+2.5*(i>=3),y:y+(i%3)*2.5,r:.83,z:.76,k:3})}
@@ -72,7 +86,7 @@ function makePlate(model){
  return {lines,dots,labels}
 }
 function tactileSvg(m,show=false){
- let p=m.plate,clr=k=>show?['','#756894','#6140d0','#372c5f'][k]:'#000';
+ let p=m.plate,clr=k=>show&&k>=4&&m.info.colours?'rgb('+m.info.colours[k-4].join(',')+')':show?['','#756894','#6140d0','#372c5f','','#b04400','#067560','#273187','#8e2971'][k]:'#000';
  return '<svg xmlns="http://www.w3.org/2000/svg" width="160mm" height="100mm" viewBox="0 0 160 100" role="img" aria-label="Tactile diagram"><title>'+escapeHTML(m.title)+'</title><desc>'+escapeHTML(summary(m))+'</desc>'+p.lines.map((l,i)=>'<polyline id="stroke-'+(i+1)+'" data-role="'+(l.k===1?'axis':'trace')+'" data-raise-mm="'+l.z+'" points="'+l.p.map(v=>v.join(',')).join(' ')+'" stroke="'+clr(l.k)+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+l.w+'" fill="none"/>').join('')+p.dots.map(d=>'<circle data-point="'+d.number+'" data-raise-mm="'+fmt(d.z)+'" data-role="'+(d.k===3?'braille':'landmark')+'" cx="'+fmt(d.x)+'" cy="'+fmt(d.y)+'" r="'+d.r+'" fill="'+clr(d.k)+'"/>').join('')+'</svg>'
 }
 function field(plate,S){
@@ -126,7 +140,8 @@ function paint(){
  set(0);block('#fff');
  // Project the height map to the display, filling the sides by sweeping upper to lower rows.
  const img=c.createImageData(w,h),out=img.data;
- const palette=[[248,247,255],[125,119,152],[105,65,226],[77,53,151]];
+ const palette=[[248,247,255],[125,119,152],[105,65,226],[77,53,151],[70,60,100],[203,86,19],[8,123,100],[46,62,134],[155,49,103]];
+ if(model.info.colours)model.info.colours.forEach((rgb,i)=>palette[4+i]=rgb);
  let ex=Math.min(w/2,scale*(W*co+H*Math.abs(si))/2+3),ey=scale*(H*co+W*Math.abs(si))*tilt/2;
  let depth=new Float32Array(w);depth.fill(-1);
  const mul=Math.max(.75,1.3*scale/S);

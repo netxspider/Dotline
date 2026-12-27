@@ -181,4 +181,4 @@ function extract(image,mode,threshold,trees){
  if(paths.length>80||paths.flat().length>2000)throw Error('Too many paths to emboss. Crop one figure or reduce the sensitivity.');
  return {paths,groups,dropped,closeCalls,colored}
 }
-if(typeof module!=='undefined')module.exports={extract,features,probability}
+if(typeof module!=='undefined')module.exports={extract,features,probability,simplify,dist}

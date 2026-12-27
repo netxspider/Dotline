@@ -13,6 +13,21 @@ Download `index.html` and open it in an up-to-date Chromium browser. No installa
 
 The interface also includes a sine wave, parabola, triangle and circuit sketch. Geometry and circuit modes trace outlines. They do not identify symbols, electrical connectivity, angles or equations.
 
+## Diagram tools
+
+- **Import** takes a photo, image or PDF. Automatic mode proposes one of six types. Override that choice in the review window. Keep both axes in the crop for charts. The camera needs permission and a browser that supports media capture on localhost or HTTPS. It checks brightness, detail and edges, offers spoken framing hints and releases the video stream after capture or dismissal. No microphone is needed.
+- **Data table** includes keyboard-accessible rows, speech, a CSV download, editable labels, units and values. Review any OCR estimate before teaching from it. A numeric change with a usable Y scale moves the corresponding line point or bar. Other readings are annotations. Use **Edit shape** to drag vertices or move them with the arrow keys. Moving a point clears its associated reading for review.
+- **Ask Dotline** accepts English questions about the selected data series. Try “Which year was highest?”, “Next point”, “Between which years was the steepest decline?” or “Compare point 1 and point 2”. A local intent parser selects deterministic calculations. Unsupported questions get a prompt for supported wording. It is not a general-purpose language model. For curves without measured samples, the table and statistics represent simplified vertices.
+- **Series** isolates playback for a selected trace. Two to five separable coloured lines can be extracted. Audio timbre, colour and physical stroke texture distinguish them. Touch on the chosen series to explore a crossing. The print still contains the full chart. Verify any interpolated gaps and colour names.
+- **Print check** measures edge margins and number-label clearance, checks label placement and stroke dimensions, and flags potential close passes. Thresholds are project heuristics, not certification. Intersections and pie boundaries can cause expected warnings. Check a real print with a tactile graphics specialist.
+- **Narration** includes English, Hindi and Spanish templates for landmark types, positions, values and extrema. Choose a language in the toolbar. A transcript is available beside Read description. User-supplied labels keep their original language. The English interface, camera hints and question parser do not change languages.
+
+## Recognition limits
+
+A 19-tree shape classifier trained on 1,800 generated drawings proposes line graphs, geometry or circuit outlines. Shape features include direction changes, closure, axis alignment and path length. Colour separation, radial sampling and shared-baseline detection recognise multi-series charts, colour pies and vertical filled bars. Pie shares are angular estimates. Verify slice names, categories and series names before sharing. Stacked, grouped, exploded, log-scale or perspective-distorted charts and complex networks are outside the reliable scope.
+
+The embedded Tesseract.js 6.0.1 worker, Tesseract.js-core 6.0.0 and English LSTM data run locally. OCR searches for numeric tick labels, axis titles and units, including a vertical title when space permits. A consensus fit requires at least three distinct consistent tick values per linear axis. Sparse labels, offsets, unfamiliar fonts and rotated photographs can still produce errors. The status and table report evidence and missing data. Model agreement is a vote count, not calibrated accuracy.
+
 ## Accessible controls
 
 | Control | Action |
@@ -50,15 +65,15 @@ The model decides which candidate ink components resemble diagram strokes. This 
 
 ## Verification and remaining work
 
-The marker tests cover collinear points, different marker sizes and a deliberately broken line. The automated Chromium check opens all five examples, imports an independent PNG and the second page of a PDF, checks the two peaks, exercises playback and keyboard input, simulates pointer and sheet calibration, downloads all export formats, reopens a student copy and checks narrow-screen width. The mesh check inspects edge pairs, winding and dimensions. The sample STL had 518,240 triangles with 777,360 paired edges. The tests do not validate an actual printer or touch through paper.
+The extended tests exercise eight synthetic fixtures, axis titles with units, multilingual text with an optional chart, questions, manual edits, CSV export, interactive student files, series isolation, print alerts, a simulated camera feed and a denied-camera fallback. Set the optional CHART environment variable to the seven-year test WebP when available. The private input is excluded from the repository. The checks do not validate a physical camera, installed voices or assistive hardware. The marker tests cover collinear points, different marker sizes and a deliberately broken line. The automated Chromium check opens all five examples, imports an independent PNG and the second page of a PDF, checks the two peaks, exercises playback and keyboard input, simulates pointer and sheet calibration, downloads all export formats, reopens a student copy and checks narrow-screen width. The mesh check inspects edge pairs, winding and dimensions. The sample STL had 518,240 triangles with 777,360 paired edges. The tests do not validate an actual printer or touch through paper.
 
-Prefer one clean high-contrast curve or a simple line drawing per crop. Crowded pages, overlapping series, dashed curves, severe shadows, rotated photos, scans with unusual PDF codecs and labels touching the curve can fail. The app can remove a genuine long flat line or bridge an unintended gap. Reference axes are guides. It cannot infer numerical units or transcribe textbook prose into Braille. The crop review requires visual judgement. A tactile graphics specialist should review the output before classroom use.
+Prefer one clean high-contrast figure per crop. Crowded pages, overlapping series, dashed curves, severe shadows, rotated photos, scans with unusual PDF codecs and labels touching the curve can fail. The app can remove a genuine long flat line or bridge an unintended gap. Reference axes are guides. Verify OCR units, corrected values and tactile layout manually. Dotline does not transcribe textbook prose into Braille. The crop review requires visual judgement. A tactile graphics specialist should review the output before classroom use.
 
 Next evaluation would pair a teacher of visually impaired students with blind learners, compare a text description with interactive exploration on matched graphs, and measure correct independent answers, teacher preparation time, skipped labels and tactile errors. No user study, physical print or Braille certification is claimed.
 
 ## Build and test
 
-Use Node.js 22 or newer with npm. Only development requires dependencies. The supplied HTML and trained forest are ready to use.
+Use Node.js 22 or newer with npm. The embedded OCR assets bring the standalone app to about 5.4 MiB. Only development requires installing dependencies. The supplied HTML and trained forest are ready to use.
 
 ```sh
 npm install
@@ -73,6 +88,7 @@ To retrain, run `npm run train`, then rebuild and test. Run `node tools/examples
 
 Developed with AI coding assistance from OpenAI Codex. The embedded inference model is separate from that assistance. The examples and training drawings were generated programmatically for this project.
 
+- [Tesseract.js](https://github.com/naptha/tesseract.js), [Tesseract.js-core](https://github.com/naptha/tesseract.js-core) and [English tessdata](https://github.com/tesseract-ocr/tessdata_fast) under Apache 2.0. Runtime files and language weights are in `assets/ocr`.
 - [Mozilla PDF.js](https://github.com/mozilla/pdf.js) under Apache 2.0, [Lucide](https://lucide.dev/license) and [DM Sans](https://github.com/googlefonts/dm-fonts) under the SIL Open Font License for the font. See the individual notices in `licenses/`.
 - Development tools include [Playwright](https://playwright.dev/), [pdf-lib](https://pdf-lib.js.org/) and [@napi-rs/canvas](https://github.com/Brooooooklyn/canvas).
 - [BANA tactile graphics resources](https://www.brailleauthority.org/tg/) provide background for human review. The prototype does not claim standards compliance.

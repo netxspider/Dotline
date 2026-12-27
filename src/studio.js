@@ -6,19 +6,19 @@ $('logo').innerHTML=[2,4,5,3].map(n=>'<b>'+'<em></em>'.repeat(n)+'</b>').join(''
 let model,toastTimer,redraw,adjust,autovoice=true,source,session=0;
 function notice(msg){$('status').textContent=msg;$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3100)}
 function modal(title,html,wide=false){
- stopSound();$('dlg').className=wide?'wide':'';$('dtitle').textContent=title;$('inside').innerHTML=html;
+ stopSound();if($('cameraVideo'))stopCamera();$('dlg').className=wide?'wide':'';$('dtitle').textContent=title;$('inside').innerHTML=html;
  if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;$('close').focus()
 }
 const closeDlg=()=>$('dlg').close();
 $('close').onclick=closeDlg;
-$('dlg').onclose=()=>{stopSound();session++};
+$('dlg').onclose=()=>{if($('dlg').open)return;stopCamera();stopSound();session++};
 $('dlg').onclick=e=>{if(e.target===$('dlg')){let b=$('dlg').getBoundingClientRect();if(e.clientX<b.x||e.clientX>b.right||e.clientY<b.y||e.clientY>b.bottom)closeDlg()}};
 function option(id,ico,title,body){return '<button class="opt" id="'+id+'">'+icon(ico)+'<div>'+title+'<small>'+body+'</small></div></button>'}
 const presets=[
  ['Sine wave','Line graph','plot','y = sin(x)'],
  ['Parabola','Line graph','plot','y = x²'],
  ['Right triangle','Geometry','lines',''],
- ['Series circuit','Line drawing','lines',''],
+ ['Series circuit','Circuit outline','lines',''],
  ['Damped wave','Compare the two peaks','plot','']
 ];
 function sample(i){
@@ -27,6 +27,7 @@ function sample(i){
  function path(pts){a.beginPath();for(let p of pts)a.lineTo(...p);a.stroke()}
  function txt(t,x,y,size=25){a.font='italic '+size+'px Georgia,serif';a.fillStyle='#39364b';a.textAlign='center';a.fillText(t,x,y)}
  a.lineJoin='round';a.lineCap='round';
+ if(i>=5)return extraSample(i);
  if(i===4){
  a.lineWidth=3;a.strokeStyle='#454353';path([[53,35],[53,375]]);path([[53,210],[746,210]]);txt('t',747,243);
  a.strokeStyle='#005e78';a.lineWidth=7;path(Array.from({length:680},(_,j)=>[58+j,210-169*Math.sin(j*Math.PI*3/679)*Math.exp(-j/736)]))
@@ -50,7 +51,7 @@ function sample(i){
  return c
 }
 const settings=()=>({width:+$('width').value,height:+$('height').value,axes:$('axes').checked,braille:$('braille').checked});
-function resetView(){view={angle:model.marked?0:-.21,tilt:model.marked?.94:.73,zoom:1,flat:false};modeUI()}
+function resetView(){view={angle:model.marked||['bar','multi','pie'].includes(model.info.type)?0:-.21,tilt:model.marked||['bar','multi','pie'].includes(model.info.type)?.94:.73,zoom:1,flat:false};modeUI()}
 function modeUI(){
  $('flat').setAttribute('aria-pressed',view.flat);$('raised').setAttribute('aria-pressed',!view.flat);$('scale').textContent=Math.round(view.zoom*100)+'%';$('gesture').textContent=view.flat?'Drag to listen':'Drag to rotate';queuePaint()
 }
@@ -58,11 +59,11 @@ function queuePaint(){cancelAnimationFrame(redraw);redraw=requestAnimationFrame(
 function refresh(){
  Object.assign(model,settings());
  for(let id of ['width','height']){let v=$(id);v.style.setProperty('--pct',((+v.value-v.min)/(v.max-v.min))*100+'%');$(id+'Val').textContent=(+v.value).toFixed(1)+' mm';v.setAttribute('aria-valuetext',$(id+'Val').textContent)}
- model.plate=makePlate(model);surface=field(model.plate,9);$('npoints').textContent=model.r.stops.length+' landmarks';$('details').textContent=summary(model);$('view').setAttribute('aria-label',model.title+'. Interactive preview. Use the audio explorer for keyboard navigation.');queuePaint()
+ model.plate=makePlate(model);updateTools();surface=field(model.plate,9);$('npoints').textContent=model.r.stops.length+' landmarks';$('details').textContent=summary(model);$('view').setAttribute('aria-label',model.title+'. Interactive preview. Use the audio explorer for keyboard navigation.');queuePaint()
 }
-function loadPage(input,title,file,mode,paths,origin=50,marked=false){
+function loadPage(input,title,file,mode,paths,origin=50,marked=false,result=null){
  stopSound();source=input;
- model={title,file,mode,origin,marked,paths:fitPaths(paths,mode)};model.r=route(model.paths,mode,marked);
+ model={title,file,mode,origin,marked,paths:fitPaths(paths,mode)};model.r=route(model.paths,mode,marked);model.info=result?.info||makeInfo(result,paths,mode,marked);model.solo=-1;landmarkRows(model);
  $('axes').checked=mode==='plot'&&origin!==null;
  if(origin===null)model.origin=84;
  $('name').textContent=title;$('filename').textContent=file;$('filename').title=file;
@@ -70,8 +71,9 @@ function loadPage(input,title,file,mode,paths,origin=50,marked=false){
  progress=0;showCursor=false;refresh();resetView();sync();wave();$('status').textContent=summary(model)
 }
 function demo(i){
+ if(i>=5)return extraDemo(i);
  let c=sample(i),[name,desc,mode]=presets[i],found=extract(c.getContext('2d').getImageData(0,0,c.width,c.height),mode,50,forest);
- loadPage(c,name,name.toLowerCase().replaceAll(' ','-')+'.png',mode,found.paths,i===0?50:i===1?78:null);model.example=i;
+ loadPage(c,name,name.toLowerCase().replaceAll(' ','-')+'.png',mode,found.paths,i===0?50:i===1?78:null,false,{type:i===2?'geometry':i===3?'circuit':'plot'});model.example=i;knownSample(i);
 }
 function examples(){
  modal('Example diagrams',presets.map(([name,kind],i)=>'<button class="opt" id="eg'+i+'"><canvas aria-hidden="true"></canvas><div>'+name+'<small>'+kind+'</small></div></button>').join(''));
@@ -97,16 +99,16 @@ $('view').onpointermove=e=>{
 };
 $('view').onlostpointercapture=$('view').onpointerup=$('view').onpointercancel=()=>{spin=null;endTouch()};
 function summary(m){
- let r=m.r,st=r.stops,n=m.paths.length,start=st[0],points=st.map((s,i)=>(i+1)+', '+s.kind.toLowerCase()+' at the '+s.where).join('. ');
+ let r=m.r,st=r.stops,n=m.paths.length,start=st[0],points=st.map((s,i)=>(i+1)+', '+s.kind.toLowerCase()+' at the '+s.where+(sayRow(s.row,m.info)?', '+sayRow(s.row,m.info):'')).join('. ');
  return m.title+'. '+(n===1?'One continuous path.':n+' separate paths. ')+(m.marked?' '+m.paths[0].length+' data points, left to right. ':'')+(m.axes?' The horizontal and vertical lines are reference axes. ':' ')+points+'. '+(m.braille?m.plate.labels.length+' raised number labels. ':'')+'Pitch follows height. Stereo follows left and right.'
 }
 let ac,osc,gain,pan,playing=false,progress=0,speed=1,muted=false,clock,frame,showCursor=false,touching=false,lastHit=-1,voice=null;
 const duration=()=>Math.max(8,Math.min(40,Math.round(model.r.length/33)));
-function tone(p,vol=.115){
+function tone(p,vol=.115,id=pointAt(model.r,progress).id){
  if(muted)return;
  if(!ac){ac=new AudioContext();osc=ac.createOscillator();gain=ac.createGain();gain.gain.value=0;pan=ac.createStereoPanner();osc.connect(gain).connect(pan).connect(ac.destination);osc.start()}
  if(ac.state==='suspended')ac.resume().catch(()=>{});
- const t=ac.currentTime;osc.frequency.setTargetAtTime(185*2**((90-p[1])/35),t,.012);pan.pan.setTargetAtTime(clamp((p[0]-80)/70,-1,1),t,.012);gain.gain.setTargetAtTime(vol,t,.009)
+ osc.type=model.info.type==='multi'?['sine','triangle','sawtooth','square','sine'][id%5]:'sine';const t=ac.currentTime;osc.frequency.setTargetAtTime(185*2**((90-p[1])/35),t,.012);pan.pan.setTargetAtTime(clamp((p[0]-80)/70,-1,1),t,.012);gain.gain.setTargetAtTime(vol,t,.009)
 }
 function quiet(){if(gain)gain.gain.setTargetAtTime(0,ac.currentTime,.013)}
 function cursor(){
@@ -130,24 +132,30 @@ function pause(){playing=false;cancelAnimationFrame(frame);quiet();$('play').inn
 function cancelSpeech(){if(voice){window.speechSynthesis?.cancel();voice=null}$('narrate').innerHTML=icon('speech')+'Read description'}
 let release;
 function stopSound(){pause();clearTimeout(release);touching=false;cancelSpeech()}
-function speak(text){
+function speak(text,locale=lang()){
  cancelSpeech();$('status').textContent=text;
  if(!window.speechSynthesis){notice('Speech is unavailable. Open Landmarks for the text.');return}
- let v=voice=new SpeechSynthesisUtterance(text);v.lang='en-US';v.rate=.96;
- v.onend=v.onerror=e=>{if(v!==voice)return;voice=null;$('narrate').innerHTML=icon('speech')+'Read description';if(e.error)notice('No speech voice available. Use the landmarks list.')};let local=speechSynthesis.getVoices().find(a=>a.localService&&a.lang.startsWith('en'));if(local)v.voice=local;speechSynthesis.speak(v)
+ let v=voice=new SpeechSynthesisUtterance(text);v.lang=locale;v.rate=.96;
+ v.onend=v.onerror=e=>{if(v!==voice)return;voice=null;$('narrate').innerHTML=icon('speech')+'Read description';if(e.error)notice('No speech voice available. Use the landmarks list.')};let local=speechSynthesis.getVoices().find(a=>a.localService&&a.lang.startsWith(locale.split('-')[0]));if(local)v.voice=local;
+ const choices=speechSynthesis.getVoices();
+ if(choices.length&&!choices.some(a=>a.lang.split('-')[0]===locale.split('-')[0])){
+  voice=null;notice('No '+locale+' voice installed. Open the transcript beside Read description.');return
+ }
+ speechSynthesis.speak(v)
 }
-$('narrate').onclick=()=>{if(voice)return cancelSpeech();pause();speak(summary(model));if(voice)$('narrate').innerHTML=icon('square')+'Stop reading'};
+$('transcript').onclick=()=>modal('Narration transcript','<p lang="'+safe(lang())+'">'+safe(narration())+'</p>');
+ $('narrate').onclick=()=>{if(voice)return cancelSpeech();pause();speak(narration());if(voice)$('narrate').innerHTML=icon('square')+'Stop reading'};
 function toggle(){
  if(playing)return pause();
- stopSound();if(progress>=.999)progress=0;playing=true;showCursor=true;clock=performance.now();$('play').innerHTML=icon('pause');$('play').setAttribute('aria-label','Pause audio trace');
+ stopSound();let [from,to]=seriesRange();if(progress>=to-.00001||progress<from)progress=from;playing=true;showCursor=true;clock=performance.now();$('play').innerHTML=icon('pause');$('play').setAttribute('aria-label','Pause audio trace');
  let previous=-1,rest=0;
  function tick(now){
   if(!playing)return;
   const dt=now-clock;clock=now;
   if(rest>0){rest-=dt;frame=requestAnimationFrame(tick);return}
-  progress=Math.min(1,progress+dt/1000*speed/duration());let pt=pointAt(model.r,progress);
+  progress=Math.min(to,progress+Math.max(dt,0)/1000*speed/duration());let pt=pointAt(model.r,progress);
   if(previous!==-1&&previous!==pt.id){quiet();rest=250}else tone(pt.p);
-  previous=pt.id;sync();if(progress>=1){pause();return}frame=requestAnimationFrame(tick)
+  previous=pt.id;sync();if(progress>=to){pause();return}frame=requestAnimationFrame(tick)
  }
  tick(clock)
 }
@@ -158,11 +166,11 @@ $('speed').onclick=()=>{const rates=[.5,.75,1,1.25,1.5,2];speed=rates[(rates.ind
 $('sound').onclick=()=>{muted=!muted;quiet();$('sound').innerHTML=icon(muted?'volume-x':'volume-2');$('sound').title=muted?'Unmute tones':'Mute tones';$('sound').setAttribute('aria-label',$('sound').title)};
 function focusStop(i,read=true){
  let s=model.r.stops[i];if(!s)return;stopSound();let at=s.at;if(s.id>0&&s.p===model.paths[s.id][0])at+=.00001;seek(at/model.r.length);
- let text='Point '+(i+1)+'. '+s.kind+', '+s.where+'.';$('status').textContent=text;
+ let text=pointText(i,s.row,s.where,s.kind);$('status').textContent=text;
  if($('touchText'))$('touchText').textContent=text;if(autovoice&&read)speak(text)
 }
 function landmarkList(){
- modal('Landmarks','<p>'+escapeHTML(summary(model).split('Pitch follows')[0])+'</p>'+model.r.stops.map((s,i)=>option('stop'+i,'map-pin',(i+1)+'. '+s.kind,s.where+(model.braille&&s.labeled?' · Raised number '+(i+1):' · Audio only'))).join(''));
+ modal('Landmarks','<p>'+escapeHTML(summary(model).split('Pitch follows')[0])+'</p>'+model.r.stops.map((s,i)=>option('stop'+i,'map-pin',(i+1)+'. '+s.kind,safe(s.where+(sayRow(s.row)?' · '+sayRow(s.row):''))+(model.braille&&s.labeled?' · Raised number '+(i+1):' · Audio only'))).join(''));
  model.r.stops.forEach((s,i)=>$('stop'+i).onclick=()=>{closeDlg();setTimeout(()=>focusStop(i),50)})
 }
 $('key').onclick=landmarkList;
@@ -170,16 +178,16 @@ function listenAt(e,pad=false){
  e.preventDefault();let el=e.currentTarget,b=el.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
  if(!touching){stopSound();touching=true;lastHit=-1;el.setPointerCapture(e.pointerId)}
  let p=pad?[W*x/b.width,H*y/b.height]:unproject(x,y);
- let q=closest(model.r,p);
+ let q=closest(model.solo>=0?{...model.r,links:model.r.links.filter(e=>e.id===model.solo)}:model.r,p);
  if(pad&&model.braille){
   let dot=model.plate.dots.find(d=>d.k===3&&dist(p,[d.x,d.y])<2.1);
-  if(dot){let s=model.r.stops[dot.number-1];q={d:0,p:s.p,t:s.at/model.r.length}}
+  if(dot&&(model.solo<0||model.r.stops[dot.number-1].id===model.solo)){let s=model.r.stops[dot.number-1];q={d:0,p:s.p,t:s.at/model.r.length}}
  }
  if(pad&&$('finger')){let finger=$('finger');finger.hidden=false;finger.style.left=x+'px';finger.style.top=y+'px'}
  if(q.d>(pad?6:9)){quiet();lastHit=-1;if(pad)$('touchText').textContent='Off the line. Move slowly to find it.';return}
- progress=q.t;showCursor=true;sync();tone(q.p);
- let hits=model.r.stops.findIndex(s=>dist(s.p,q.p)<4),msg=model.r.name(q.p);
- if(hits>=0){let s=model.r.stops[hits];msg='Point '+(hits+1)+', '+s.kind+', '+s.where;if(hits!==lastHit){navigator.vibrate?.(24);if(autovoice)speak(msg)}}
+ progress=q.t;showCursor=true;sync();tone(q.p,.115,q.id);
+ let hits=model.r.stops.findIndex(s=>(model.solo<0||s.id===model.solo)&&dist(s.p,q.p)<4),msg=model.r.name(q.p);
+ if(hits>=0){let s=model.r.stops[hits];msg=pointText(hits,s.row,s.where,s.kind);if(hits!==lastHit){navigator.vibrate?.(24);if(autovoice)speak(msg)}}
  lastHit=hits;if(pad&&$('touchText'))$('touchText').textContent=msg
 }
 function endTouch(){if(touching){touching=false;quiet();if($('finger'))$('finger').hidden=true}}
@@ -208,7 +216,7 @@ function alignPaper(){
   board.focus()
 }
 $('access').onclick=()=>{
- modal('Accessibility','<div class="toggles"><label>High contrast<input role="switch" type="checkbox" id="contrast"></label><label>Speak landmark names<input role="switch" type="checkbox" id="speakPins"></label></div><p>Use the audio timeline with arrow keys, or explore landmarks in screen reader order. Speech uses your browser’s available English voice.</p><button class="btn" id="accessKeys">Keyboard shortcuts</button>');
+ modal('Accessibility','<div class="toggles"><label>High contrast<input role="switch" type="checkbox" id="contrast"></label><label>Speak landmark names<input role="switch" type="checkbox" id="speakPins"></label></div><p>Use the audio timeline with arrow keys, or explore landmarks in screen reader order. Choose English, Hindi or Spanish narration from the studio. Speech depends on voices available in your browser.</p><button class="btn" id="accessKeys">Keyboard shortcuts</button>');
  $('contrast').checked=document.body.classList.contains('contrast');$('contrast').onchange=e=>{document.body.classList.toggle('contrast',e.target.checked);wave()};
  $('speakPins').checked=autovoice;$('speakPins').onchange=e=>autovoice=e.target.checked;$('accessKeys').onclick=keys
 };
@@ -226,4 +234,4 @@ document.addEventListener('keydown',e=>{
  else if(k==='d')$('narrate').click();else if(k==='t')$('explore').click();else if(k==='l')landmarkList();else return;
  e.preventDefault()
 });
-$('guide').onclick=()=>modal('Quick guide','<h3>1. Bring one diagram</h3><p>Import an image or PDF and crop closely around a single graph or line drawing. Use a straight, well-lit photo. Compare the coloured trace against the source before continuing.</p><h3>2. Follow the shape</h3><p>Play the trace or drag across 2D view. Pitch follows page height, and stereo position follows left and right. The sound describes the shape, not exact measurements. Axes are reference guides.</p><h3>3. Make a tactile copy</h3><p>Braille numbers match the audio landmarks. Export the SVG for tactile production or slice the STL in millimetres. Review all labels, scale and line gaps before classroom use. A regular screen cannot produce raised lines.</p><button id="guideKeys" class="btn">Keyboard shortcuts</button>')||($('guideKeys').onclick=keys);
+$('guide').onclick=()=>modal('Quick guide','<h3>1. Bring one diagram</h3><p>Import an image or PDF and crop closely around a graph, bar chart, coloured pie, circuit or line drawing. Use a straight, well-lit photo. Compare the coloured trace against the source before continuing.</p><h3>2. Follow the shape</h3><p>Play the trace or drag across 2D view. Pitch follows page height, and stereo position follows left and right. The sound describes the shape, not exact measurements. Axes are reference guides.</p><h3>3. Review the readings</h3><p>Open Data table to verify OCR estimates, edit labels or adjust the shape. Ask Dotline calculates comparisons and trends from these readings. Check print alerts before exporting.</p><h3>4. Make a tactile copy</h3><p>Braille numbers match the audio landmarks. Export the SVG for tactile production or slice the STL in millimetres. Review all labels, scale and line gaps before classroom use. A regular screen cannot produce raised lines.</p><button id="guideKeys" class="btn">Keyboard shortcuts</button>')||($('guideKeys').onclick=keys);
