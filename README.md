@@ -2,6 +2,8 @@
 
 **Which peak is higher?** A blind student should be able to investigate that question without being handed the answer. Dotline turns a reviewed diagram into an interactive audio trace, a tactile drawing and a printable relief. Developed for ForgeHacks December 2026, AI + Education.
 
+[Open the student explorer](https://dotline-mpns.netlify.app/#student) · [Open the educator studio](https://dotline-mpns.netlify.app/#educator)
+
 ## Two ways to learn
 - **Student** opens with the Student button or the page address ending in `#student`. From the educator page press Tab, then Enter for spoken orientation. On a phone use the labelled controls with VoiceOver or TalkBack. **Screen reader only** disables Dotline speech. **Hear instructions** repeats the guide. Voice command listens for one English command per tap in supported browsers. Try “next”, “previous”, “point three”, “read”, “play”, “stop”, “highest value”, “help” or “scan”. Browser speech recognition can use a remote provider and may require a connection. All commands also have touch or keyboard alternatives.
 - **Guided scan** uses a rear camera when available. Hold the device parallel to one high-contrast diagram on a light background. Direction cues refer to moving the phone. After four stable frames, the app captures and estimates the shape. It can mistake other marks for diagrams and cannot locate a specific figure on a crowded page. Prefer the teacher file for exact readings. The PDF option lets the student choose a starting page.
