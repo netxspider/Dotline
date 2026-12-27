@@ -1,0 +1,55 @@
+1
+00:00:00,000 --> 00:00:03,000
+Can you compare two points on a graph by ear?
+
+2
+00:00:03,000 --> 00:00:11,000
+[The pitch rises and falls twice as the sound moves from left to right.]
+
+3
+00:00:11,000 --> 00:00:15,000
+A blind student can hear the PDF question read aloud. What about the graph?
+
+4
+00:00:15,000 --> 00:00:20,000
+A local AI filter removes likely text. The teacher checks the purple trace.
+
+5
+00:00:20,000 --> 00:00:24,000
+Dotline turns the curve into a raised line with numbered Braille landmarks.
+
+6
+00:00:24,000 --> 00:00:28,000
+One path drives the relief, the keyboard controls and the sound.
+
+7
+00:00:28,000 --> 00:00:32,000
+Headphones on. Higher pitch means higher on the page. Listen for two peaks.
+
+8
+00:00:32,000 --> 00:00:40,000
+The tone follows the curve from left to right. Which peak sounds higher?
+
+9
+00:00:40,000 --> 00:00:42,500
+Point 2 is the first peak.
+
+10
+00:00:42,500 --> 00:00:45,000
+Point 4 sounds lower. The first peak is higher.
+
+11
+00:00:45,000 --> 00:00:49,000
+Trace with a finger or jump to a Braille number to explore at your own pace.
+
+12
+00:00:49,000 --> 00:00:53,000
+Send an offline student copy, or export SVG, STL, stereo audio and a text key.
+
+13
+00:00:53,000 --> 00:00:57,000
+Line drawings work too. Check every outline and label before printing.
+
+14
+00:00:57,000 --> 00:01:01,000
+Give students the graph and let them find the answer.

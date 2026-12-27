@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dotline · Tactile diagram studio</title><style>/*STYLE*/</style></head>
+<body>
+<a class="skip" href="#play">Skip to audio explorer</a>
+<header><nav>
+<div class="brand"><span id="logo" aria-hidden="true"></span>Dotline</div>
+<div class="tabs"><a href="#studio" class="current">Studio</a><button id="examples">Examples</button></div>
+<div class="spacer"></div>
+<button class="bare" id="guide"><i data-i="circle-question-mark"></i>Quick guide</button><span class="vline"></span><button id="access" aria-label="Accessibility settings" title="Accessibility settings"><i data-i="accessibility"></i></button>
+</nav></header>
+<main id="studio">
+<section class="titlebar">
+<div class="title"><h1 id="name">Sine wave</h1><button id="rename" aria-label="Rename diagram" title="Rename diagram"><i data-i="pencil"></i></button></div>
+<div class="tools"><button class="btn" id="import"><i data-i="upload"></i>Import diagram</button><button class="btn primary" id="export"><i data-i="download"></i>Export<i data-i="chevron-down"></i></button></div>
+</section>
+<div class="desk">
+<aside>
+<section class="card source"><div class="row"><h2>Source diagram</h2><button aria-label="Enlarge source and review extraction" title="Review extraction" id="edit"><i data-i="expand"></i></button></div>
+<button id="sourceBtn" aria-label="Review original diagram and extracted strokes"><canvas id="source"></canvas></button>
+<div class="row filename"><i data-i="file-image"></i><span id="filename"></span><button id="change">Change</button></div></section>
+<section class="card settings">
+<div class="row"><h2>Tactile settings</h2><button id="defaults" title="Reset tactile settings" aria-label="Reset tactile settings"><i data-i="rotate-ccw"></i></button></div>
+<div class="sliders">
+<label>Line thickness <output id="widthVal" for="width"></output><input id="width" type="range" min="1" max="3.5" step=".1" value="2.2"></label>
+<label>Relief height <output id="heightVal" for="height"></output><input id="height" type="range" min=".6" max="2" step=".1" value="1.2"></label></div>
+<div class="toggles">
+<label><i data-i="grip-vertical"></i>Braille labels<input type="checkbox" role="switch" id="braille" checked></label>
+<label><i data-i="axis-3d"></i>Reference axes<input type="checkbox" role="switch" id="axes" checked></label></div>
+</section>
+</aside>
+<div class="right">
+<section class="card preview">
+<div class="row prebar"><h2>Tactile preview</h2><div class="modes"><button id="raised" aria-pressed="true"><i data-i="box"></i>3D</button><button id="flat" aria-pressed="false"><i data-i="scan"></i>2D</button></div><button id="full" title="Expand preview" aria-label="Expand preview"><i data-i="maximize"></i></button></div>
+<div class="stage" id="stage"><canvas id="view" role="img" aria-describedby="details"></canvas><div hidden id="marker"></div>
+<div class="scalebar"><i data-i="ruler"></i>160 × 100 mm</div>
+<div class="zoom"><button id="minus" aria-label="Zoom out"><i data-i="minus"></i></button><button aria-label="Reset zoom and rotation" id="scale" title="Reset view">100%</button><button aria-label="Zoom in" id="plus"><i data-i="plus"></i></button></div>
+<div class="rotate"><i data-i="rotate-3d"></i><span id="gesture">Drag to rotate</span></div>
+</div>
+</section>
+<section class="card player">
+<div class="row"><h2><i data-i="audio-lines"></i>Audio explorer</h2><button class="textbtn" id="explore"><i data-i="hand"></i>Touch mode</button></div>
+<div class="transport"><button aria-label="Play audio trace" title="Play or pause (Space)" id="play"><i data-i="play"></i></button><span id="elapsed">0:00</span><div class="wave"><canvas id="wave"></canvas><input id="seek" aria-label="Trace position. Use left and right arrows to hear the shape." type="range" min="0" max="1000" value="0"></div><span id="duration">0:08</span><button id="speed" title="Playback speed">1×</button><button id="sound" title="Mute tones" aria-label="Mute tones"><i data-i="volume-2"></i></button></div>
+<div class="row read"><button id="narrate" class="textbtn"><i data-i="speech"></i>Read description</button><button id="key" class="textbtn"><i data-i="map-pin"></i><span id="npoints"></span><i data-i="chevron-right"></i></button></div>
+<p id="details" class="sr"></p>
+</section>
+</div></div>
+<div class="bottom"><span><i data-i="shield-check"></i>Files stay on this device</span><button id="shortcuts"><i data-i="keyboard"></i>Keyboard shortcuts</button></div>
+</main>
+<input type="file" id="file" accept=".png,.jpg,.jpeg,.webp,.pdf,image/png,image/jpeg,image/webp,application/pdf" hidden>
+<dialog id="dlg" aria-labelledby="dtitle"><div class="row dialoghead"><h2 id="dtitle"></h2><button id="close" aria-label="Close"><i data-i="x"></i></button></div><div id="inside"></div></dialog>
+<div id="status" role="status" class="sr"></div><div id="toast" hidden></div>
+<script type="application/json" id="lesson">null</script>
+<script>/*CODE*/</script>
+</body></html>
