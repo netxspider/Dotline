@@ -61,6 +61,76 @@ function thin(mask,w){
  }
  return paths
 }
+// Look for round point markers before text filtering and thinning can erase
+// isolated dots. Only accept a series when every edge has actual ink support.
+function markedSeries(ink,w,h){
+ const d=Float32Array.from(ink,v=>v?10000:0),diagonal=Math.SQRT2;
+ for(let y=1;y<h-1;y++)for(let i=y*w+1;i<(y+1)*w-1;i++){
+  if(d[i])d[i]=Math.min(d[i-1]+1,d[i-w]+1,d[i-w-1]+diagonal,d[i-w+1]+diagonal)
+ }
+ for(let y=h-2;y>0;y--)for(let i=(y+1)*w-2;i>y*w;i--){
+  if(d[i])d[i]=Math.min(d[i],d[i+1]+1,d[i+w]+1,d[i+w+1]+diagonal,d[i+w-1]+diagonal)
+ }
+ const rings=Array.from({length:32},(_,i)=>[Math.cos(i*Math.PI/16),Math.sin(i*Math.PI/16)]);
+ const peaks=[];
+ for(let i=w;i<d.length-w;i++){
+  let r=d[i];if(r<3||r>Math.min(w,h)*.065||r<d[i-1]||r<d[i+1]||r<d[i-w]||r<d[i+w])continue;
+  const x=i%w,y=Math.floor(i/w);
+  if(Math.min(x,y,w-x,h-y)<r*.8)continue;
+  let outside=0,inside=0;
+  for(let [a,b] of rings){
+   const read=k=>ink[Math.round(y+b*r*k)*w+Math.round(x+a*r*k)]||0;
+   outside+=read(1.32);inside+=read(.78);
+  }
+  if(outside<=11&&inside>=28)peaks.push({x,y,r});
+  if(peaks.length>2000)return null
+ }
+ const dots=[];
+ for(let peak of peaks.sort((a,b)=>b.r-a.r)){
+  if(dots.some(v=>Math.hypot(v.x-peak.x,v.y-peak.y)<v.r*2.25))continue;
+  dots.push(peak);if(dots.length>100)return null
+ }
+ if(dots.length<3)return null;
+ const radius=dots[2].r;
+ const candidates=dots.filter(p=>p.r>=.7*radius&&p.r<=1.35*radius).sort((a,b)=>a.x-b.x);
+ if(candidates.length<3||candidates.at(-1).x-candidates[0].x<w*.43)return null;
+ // Refine each centre from near-maximal pixels on the distance map.
+ const points=candidates.map(({x,y,r})=>{
+  let X=0,Y=0,n=0;
+  for(let j=-2;j<=2;j++)for(let k=-2;k<=2;k++){
+   if(d[(y+j)*w+x+k]>=r-.8){X+=x+k;Y+=y+j;n++}
+  }
+  return [X/n,Y/n]
+ });
+ for(let i=1;i<points.length;i++){
+  let [x,y]=points[i-1],dx=points[i][0]-x,dy=points[i][1]-y,L=Math.hypot(dx,dy);
+  if(dx<2*radius||L<4*radius)return null;
+  let misses=0,total=0,gap=0,thick=0;
+  for(let j=1.48*radius;j<L-1.48*radius;j++){
+   let strength=0;
+   for(let k=-2;k<=2;k++){
+    let u=Math.round(x+(dx*j-dy*k)/L),v=Math.round(y+(dy*j+dx*k)/L);
+    strength=Math.max(strength,d[v*w+u]||0)
+   }
+   if(strength>0)gap=0;
+   else{misses++;if(++gap>Math.max(3,L*.055))return null}
+   thick+=strength;total++
+  }
+  if(!total||misses>total*.13||thick/total>radius*.8)return null
+ }
+ // A second curve or a longer unmarked tail should not disappear silently.
+ let count=0,explained=0;
+ for(let i=0;i<ink.length;i++)if(ink[i]){
+  count++;let x=i%w,y=Math.floor(i/w);
+  for(let j=1;j<points.length;j++){
+   let [a,b]=points[j-1],dx=points[j][0]-a,dy=points[j][1]-b;
+   if(x<a-2*radius||x>a+dx+2*radius)continue;
+   let t=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy),0,1);
+   if(Math.hypot(x-a-t*dx,y-b-t*dy)<1.55*radius){explained++;break}
+  }
+ }
+ return explained>=count*.87?points:null
+}
 function extract(image,mode,threshold,trees){
  const {width:w,height:h,data}=image,N=w*h,ink=new Uint8Array(N),color=new Uint8Array(N),gray=new Float32Array(N);
  let saturated=0;
@@ -82,6 +152,10 @@ function extract(image,mode,threshold,trees){
   ink.forEach((v,i)=>{if(v){rows[i/w|0]++;cols[i%w]++}});
   ink.forEach((v,i)=>{if(v&&(rows[i/w|0]>w*.57||cols[i%w]>h*.58))ink[i]=0})
  }
+ if(mode==='plot'){
+  let markers=markedSeries(ink,w,h);
+  if(markers)return {paths:[markers],marked:true,groups:1,dropped:0,closeCalls:0,colored}
+ }
  const mask=new Uint8Array(N),dirs=[1,-1,w,-w,w-1,w+1,-w+1,-w-1];
  let groups=0,dropped=0,closeCalls=0;
  for(let i=0;i<N;i++)if(ink[i]){
@@ -102,8 +176,8 @@ function extract(image,mode,threshold,trees){
   for(let i=0;i<paths.length-1;){let p=paths[i],r=paths[i+1];if(dist(p.at(-1),r[0])<Math.min(12,w*.025)&&p.at(-1)[0]<=r[0][0]+2){p.push(...r);paths.splice(i+1,1)}else i++}
  }
  const len=p=>p.reduce((z,b,i)=>z+(i?dist(p[i-1],b):0),0);
- paths.sort((a,b)=>len(b)-len(a));
- if(!paths.length||len(paths[0])<Math.min(w,h)*.05)throw Error('No clear path. Try a tighter crop, higher sensitivity or another mode.');
+ if(mode!=='plot')paths.sort((a,b)=>len(b)-len(a));
+ if(!paths.length||Math.max(...paths.map(len))<Math.min(w,h)*.05)throw Error('No clear path. Try a tighter crop, higher sensitivity or another mode.');
  if(paths.length>80||paths.flat().length>2000)throw Error('Too many paths to emboss. Crop one figure or reduce the sensitivity.');
  return {paths,groups,dropped,closeCalls,colored}
 }

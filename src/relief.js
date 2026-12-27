@@ -4,7 +4,7 @@ function fitPaths(input,mode){
  let pts=input.flat(),xs=pts.map(v=>v[0]),ys=pts.map(v=>v[1]),l=Math.min(...xs),t=Math.min(...ys),w=Math.max(...xs)-l,h=Math.max(...ys)-t,s=Math.min(129/(w||1),56/(h||1));
  return input.map(p=>p.map(([x,y])=>[fmt(80+(x-l-w/2)*s),fmt(50+(y-t-h/2)*s)]))
 }
-function route(paths,mode){
+function route(paths,mode,marked=false){
  const links=[],stops=[],all=[];let length=0;
  for(const [id,path] of paths.entries()){
   let section=[];
@@ -16,7 +16,7 @@ function route(paths,mode){
  }
  const name=(p)=> (p[1]<34?'upper ':p[1]>66?'lower ':'middle ')+(p[0]<57?'left':p[0]>103?'right':'centre');
  for(const part of all){
-  let coarse=simplify(part.map(q=>q.p),3);
+  let coarse=marked?part.map(q=>q.p):simplify(part.map(q=>q.p),3);
   for(const [j,v] of coarse.entries()){
    let a=coarse[j-1],b=coarse[j+1],kind='';
    if(!a)kind=mode!=='plot'&&dist(v,coarse.at(-1))<3?'Start of loop':'Start';else if(!b)kind='End';
@@ -27,7 +27,8 @@ function route(paths,mode){
    else if(v[1]<a[1]&&v[1]<b[1])kind='Peak';
    else if(v[1]>a[1]&&v[1]>b[1])kind='Trough';
    else if(((v[0]-a[0])*(b[0]-v[0])+(v[1]-a[1])*(b[1]-v[1]))/dist(v,a)/dist(v,b)<.6)kind='Corner';
-   if(kind&&!stops.some(s=>dist(s.p,v)<10)&&stops.length<9)stops.push({...part.find(q=>q.p===v),kind,where:name(v)})
+   if(marked&&!kind)kind='Data point';
+   if(kind&&(marked||!stops.some(s=>dist(s.p,v)<10))&&stops.length<9)stops.push({...part.find(q=>q.p===v),kind,where:name(v)})
   }
  }
  return {links,stops,length,name}

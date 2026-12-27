@@ -59,13 +59,15 @@ function review(c,file,pdf=null,editing=false){
   result=null;
   try{
    result=extract(k.getImageData(0,0,image.width,image.height),$('kind').value,+$('threshold').value,forest);
-   $('warning').textContent=result.paths.length+' path'+(result.paths.length===1?'':'s')+' found. '+(result.dropped?result.dropped+' small or text-like components removed. ':'')+(result.closeCalls||result.paths.length>9?'Check for extra or missing lines. ':'')+'Review the shape before printing. No axis values are inferred.'
+   $('warning').textContent=result.marked?'One continuous line with '+result.paths[0].length+' data points, left to right. '+(result.paths[0].length>9?'Only the first 9 points get shortcuts. ':'')+'Check the markers. Braille numbers show point order, not axis values.':result.paths.length+' path'+(result.paths.length===1?'':'s')+' found. '+(result.dropped?result.dropped+' small or text-like components removed. ':'')+(result.closeCalls||result.paths.length>9?'Check for extra or missing lines. ':'')+'Review the shape before printing. No axis values are inferred.'
   }catch(e){$('warning').textContent=e.message}
   $('apply').disabled=!result;draw()
  }
  function draw(){a.drawImage(image,0,0);if(result&&$('overlay').checked){
   a.fillStyle='rgba(255,255,255,.6)';a.fillRect(0,0,crop.width,crop.height);a.strokeStyle='#7025db';a.lineWidth=Math.max(2,crop.width/220);a.lineJoin='round';
-  for(let p of result.paths){a.beginPath();for(let pt of p)a.lineTo(...pt);a.stroke()}
+  for(let p of result.paths){a.beginPath();for(let pt of p)a.lineTo(...pt);a.stroke();
+   if(result.marked)for(let [x,y] of p){a.beginPath();a.arc(x,y,Math.max(4,crop.width/115),0,Math.PI*2);a.fillStyle='#7025db';a.fill();a.strokeStyle='white';a.lineWidth=1.8;a.stroke()}
+  }
  }}
  function coord(e){let b=crop.getBoundingClientRect();return [clamp((e.clientX-b.x)/b.width,0,1),clamp((e.clientY-b.y)/b.height,0,1)]}
  crop.onkeydown=e=>{
@@ -84,7 +86,7 @@ function review(c,file,pdf=null,editing=false){
   clearTimeout(refreshTimer);update();if(!result)return;
   let title=editing?model.title:file.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ').slice(0,52)+(pdf?' · page '+pdf.n:'');
   let axis=editing&&model.axes&&region[2]===c.width&&region[3]===c.height?model.origin:null;
-  loadPage(image,title||'New diagram',file,$('kind').value,result.paths,axis);
+  loadPage(image,title||'New diagram',file,$('kind').value,result.paths,axis,!!result.marked);
   closeDlg();notice('Relief created from '+result.paths.length+' path'+(result.paths.length===1?'':'s'))
  };
  update()
@@ -114,7 +116,7 @@ $('export').onclick=()=>{
  modal('Export diagram','<p>160 × 100 mm at actual size. Review the trace and Braille spacing with a tactile graphics specialist before classroom use.</p>'+option('lessonOut','file-text','Student copy','Interactive HTML with the reviewed shape and audio')+option('svgOut','file-image','Tactile SVG','Black vector strokes and raised-dot positions')+option('stlOut','box','3D print STL','Solid base and raised paths · millimetres')+option('wavOut','audio-lines','Stereo WAV','Pitch and position trace without speech')+option('txtOut','file-text','Landmark key','Plain text for screen readers and braille displays')+(m.braille&&m.plate.labels.length<m.r.stops.length?'<p>Some labels would overlap. Those points are audio only.</p>':''));
  function save(data,type,suffix){download(new Blob([data],{type}),base+'.'+suffix);closeDlg();notice('Export prepared · '+suffix.toUpperCase())}
  $('lessonOut').onclick=()=>{
-  const payload=JSON.stringify({title:m.title,paths:m.paths,mode:m.mode,origin:m.origin,...settings()}).replaceAll('<','\\u003c');
+  const payload=JSON.stringify({title:m.title,paths:m.paths,marked:m.marked,mode:m.mode,origin:m.origin,...settings()}).replaceAll('<','\\u003c');
   const html=cleanPage.replace(/(<script type="application\/json" id="lesson">)[^<]*/,(_,open)=>open+payload);
   save(html,'text/html','html')
  };
@@ -128,8 +130,8 @@ if(saved){
  const c=blank(960,600),a=c.getContext('2d');a.strokeStyle='#5e41d2';a.lineWidth=6;a.lineCap=a.lineJoin='round';
  for(const line of saved.paths){a.beginPath();for(const [x,y] of line)a.lineTo(6*x,6*y);a.stroke()}
  $('width').value=saved.width;$('height').value=saved.height;$('braille').checked=saved.braille;
- loadPage(c,saved.title,'Reviewed outline',saved.mode,saved.paths,saved.origin);
- model.paths=saved.paths;model.r=route(saved.paths,saved.mode);$('axes').checked=saved.axes;refresh();sync()
+ loadPage(c,saved.title,'Reviewed outline',saved.mode,saved.paths,saved.origin,saved.marked);
+ model.paths=saved.paths;model.r=route(saved.paths,saved.mode,saved.marked);$('axes').checked=saved.axes;refresh();sync()
 }else demo(0);
 new ResizeObserver(()=>{queuePaint();wave()}).observe($('stage'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSound()});

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Local tactile graphics and sonification for classroom diagrams",
-  "scripts": {"build": "node tools/build.cjs", "train": "node tools/train.cjs", "test": "node tests/smoke.cjs"},
+  "scripts": {"build": "node tools/build.cjs", "train": "node tools/train.cjs", "test": "node tests/markers.cjs && node tests/smoke.cjs"},
   "devDependencies": {
     "@napi-rs/canvas": "0.1.100",
     "lucide": "1.8.0",

@@ -50,7 +50,7 @@ function sample(i){
  return c
 }
 const settings=()=>({width:+$('width').value,height:+$('height').value,axes:$('axes').checked,braille:$('braille').checked});
-function resetView(){view={angle:-.21,tilt:.73,zoom:1,flat:false};modeUI()}
+function resetView(){view={angle:model.marked?0:-.21,tilt:model.marked?.94:.73,zoom:1,flat:false};modeUI()}
 function modeUI(){
  $('flat').setAttribute('aria-pressed',view.flat);$('raised').setAttribute('aria-pressed',!view.flat);$('scale').textContent=Math.round(view.zoom*100)+'%';$('gesture').textContent=view.flat?'Drag to listen':'Drag to rotate';queuePaint()
 }
@@ -60,9 +60,9 @@ function refresh(){
  for(let id of ['width','height']){let v=$(id);v.style.setProperty('--pct',((+v.value-v.min)/(v.max-v.min))*100+'%');$(id+'Val').textContent=(+v.value).toFixed(1)+' mm';v.setAttribute('aria-valuetext',$(id+'Val').textContent)}
  model.plate=makePlate(model);surface=field(model.plate,9);$('npoints').textContent=model.r.stops.length+' landmarks';$('details').textContent=summary(model);$('view').setAttribute('aria-label',model.title+'. Interactive preview. Use the audio explorer for keyboard navigation.');queuePaint()
 }
-function loadPage(input,title,file,mode,paths,origin=50){
+function loadPage(input,title,file,mode,paths,origin=50,marked=false){
  stopSound();source=input;
- model={title,file,mode,origin,paths:fitPaths(paths,mode)};model.r=route(model.paths,mode);
+ model={title,file,mode,origin,marked,paths:fitPaths(paths,mode)};model.r=route(model.paths,mode,marked);
  $('axes').checked=mode==='plot'&&origin!==null;
  if(origin===null)model.origin=84;
  $('name').textContent=title;$('filename').textContent=file;$('filename').title=file;
@@ -98,7 +98,7 @@ $('view').onpointermove=e=>{
 $('view').onlostpointercapture=$('view').onpointerup=$('view').onpointercancel=()=>{spin=null;endTouch()};
 function summary(m){
  let r=m.r,st=r.stops,n=m.paths.length,start=st[0],points=st.map((s,i)=>(i+1)+', '+s.kind.toLowerCase()+' at the '+s.where).join('. ');
- return m.title+'. '+(n===1?'One continuous path.':n+' separate paths. ')+(m.axes?' The horizontal and vertical lines are reference axes. ':' ')+points+'. '+(m.braille?m.plate.labels.length+' raised number labels. ':'')+'Pitch follows height. Stereo follows left and right.'
+ return m.title+'. '+(n===1?'One continuous path.':n+' separate paths. ')+(m.marked?' '+m.paths[0].length+' data points, left to right. ':'')+(m.axes?' The horizontal and vertical lines are reference axes. ':' ')+points+'. '+(m.braille?m.plate.labels.length+' raised number labels. ':'')+'Pitch follows height. Stereo follows left and right.'
 }
 let ac,osc,gain,pan,playing=false,progress=0,speed=1,muted=false,clock,frame,showCursor=false,touching=false,lastHit=-1,voice=null;
 const duration=()=>Math.max(8,Math.min(40,Math.round(model.r.length/33)));
